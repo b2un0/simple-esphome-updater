@@ -15,7 +15,7 @@
           "username": "Leave empty if the dashboard has no login",
           "password": "Leave empty if the dashboard has no login",
           "only_online": "Only add devices after the dashboard explicitly reports them online. Once seen online, they stay included across outages and Home Assistant restarts. Never-seen-online configurations have no entities or devices in this integration.",
-          "public_url": "Optional. Address used to open the device page in the browser, e.g. https://esphome.example.com. Defaults to the dashboard URL."
+          "public_url": "Optional. Address used to open the device page in the browser, for example the externally reachable dashboard address. Defaults to the dashboard URL."
         }
       },
       "reauth_confirm": {
@@ -61,7 +61,7 @@
         },
         "data_description": {
           "only_online": "Only add devices after the dashboard explicitly reports them online. Once seen online, they stay included across outages and Home Assistant restarts. Never-seen-online configurations have no entities or devices in this integration. Changing this option reloads the integration and removes excluded entries owned only by this integration.",
-          "public_url": "Optional. Address used to open the device page in the browser, e.g. https://esphome.example.com. Defaults to the dashboard URL. Empty removes it."
+          "public_url": "Optional. Address used to open the device page in the browser, for example the externally reachable dashboard address. Defaults to the dashboard URL. Empty removes it."
         }
       }
     }

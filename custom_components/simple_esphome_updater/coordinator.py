@@ -22,6 +22,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import (
     CONF_ONLY_ONLINE,
+    CONF_PUBLIC_URL,
     DOMAIN,
     LOG_TAIL_LINES,
     REQUEST_TIMEOUT,
@@ -208,5 +209,7 @@ def device_info(coordinator: UpdaterCoordinator, name: str) -> DeviceInfo:
         identifiers={(DOMAIN, f"{coordinator.config_entry.entry_id}_{name}")},
         name=dev.get("friendly_name") or name,
         manufacturer="ESPHome",
-        configuration_url=coordinator.api.url,
+        configuration_url=(
+            coordinator.config_entry.options.get(CONF_PUBLIC_URL) or coordinator.api.url
+        ),
     )

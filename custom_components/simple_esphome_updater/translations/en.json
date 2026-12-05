@@ -7,13 +7,15 @@
           "url": "Dashboard URL",
           "username": "Username",
           "password": "Password",
-          "only_online": "Only online devices"
+          "only_online": "Only online devices",
+          "public_url": "Public URL"
         },
         "data_description": {
           "url": "For example http://192.168.1.10:6052",
           "username": "Leave empty if the dashboard has no login",
           "password": "Leave empty if the dashboard has no login",
-          "only_online": "Only add devices after the dashboard explicitly reports them online. Once seen online, they stay included across outages and Home Assistant restarts. Never-seen-online configurations have no entities or devices in this integration."
+          "only_online": "Only add devices after the dashboard explicitly reports them online. Once seen online, they stay included across outages and Home Assistant restarts. Never-seen-online configurations have no entities or devices in this integration.",
+          "public_url": "Optional. Address used to open the device page in the browser, e.g. https://esphome.example.com. Defaults to the dashboard URL."
         }
       },
       "reauth_confirm": {
@@ -54,10 +56,12 @@
       "init": {
         "title": "Device discovery",
         "data": {
-          "only_online": "Only online devices"
+          "only_online": "Only online devices",
+          "public_url": "Public URL"
         },
         "data_description": {
-          "only_online": "Only add devices after the dashboard explicitly reports them online. Once seen online, they stay included across outages and Home Assistant restarts. Never-seen-online configurations have no entities or devices in this integration. Changing this option reloads the integration and removes excluded entries owned only by this integration."
+          "only_online": "Only add devices after the dashboard explicitly reports them online. Once seen online, they stay included across outages and Home Assistant restarts. Never-seen-online configurations have no entities or devices in this integration. Changing this option reloads the integration and removes excluded entries owned only by this integration.",
+          "public_url": "Optional. Address used to open the device page in the browser, e.g. https://esphome.example.com. Defaults to the dashboard URL. Empty removes it."
         }
       }
     }

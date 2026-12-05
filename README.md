@@ -32,6 +32,7 @@ Each device carries the MAC address of the ESPHome device as connection. Home As
 | URL | Dashboard address, e.g. `http://192.168.1.10:6052` |
 | Username | Dashboard login, empty if none |
 | Password | Dashboard login, empty if none |
+| Public URL | Optional. Address for the browser link of the device ("Visit"), e.g. `https://esphome.example.com`. Defaults to URL. Useful when the dashboard is reached internally but exposed externally via ingress/proxy. Editable later via **Configure**. |
 | Only online devices | Off by default. Admit devices only after the dashboard explicitly reports them online; applies to update entities and both buttons. Editable later via **Configure**. |
 
 Home Assistant must reach the dashboard over HTTP. The dashboard must reach the devices (OTA).

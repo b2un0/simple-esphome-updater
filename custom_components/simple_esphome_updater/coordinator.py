@@ -98,6 +98,18 @@ class UpdaterCoordinator(DataUpdateCoordinator[dict[str, ConfiguredDevice]]):
         }
 
     @callback
+    def async_sync_devices(self) -> None:
+        """Push changed firmware version of existing devices to the registry."""
+        registry = dr.async_get(self.hass)
+        for name, dev in (self.data or {}).items():
+            device = registry.async_get_device(
+                identifiers={(DOMAIN, f"{self.config_entry.entry_id}_{name}")}
+            )
+            version = dev.get("deployed_version")
+            if device and version and device.sw_version != version:
+                registry.async_update_device(device.id, sw_version=version)
+
+    @callback
     def async_remove_unadmitted(self) -> None:
         """Remove only this entry's entities and exclusively owned devices."""
         if not self.config_entry.options.get(CONF_ONLY_ONLINE, False):
@@ -218,5 +230,6 @@ def device_info(coordinator: UpdaterCoordinator, name: str) -> DeviceInfo:
         identifiers={(DOMAIN, f"{coordinator.config_entry.entry_id}_{name}")},
         name=dev.get("friendly_name") or name,
         manufacturer="ESPHome",
+        sw_version=dev.get("deployed_version"),
         configuration_url=_device_url(coordinator, dev, name),
     )

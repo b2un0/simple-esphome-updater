@@ -17,7 +17,7 @@ Per device:
 
 Use **ESPHome flash** to roll out changes that do not bump the ESPHome version, e.g. updated remote packages or `external_components`.
 
-Each device carries the MAC address of the ESPHome device as connection. Home Assistant (2026.8+) keeps one device per integration, and links devices with the same MAC: the ESPHome device page shows this device as linked.
+Each device carries the MAC address of the ESPHome device as connection. Home Assistant (2026.8+) keeps one device per integration, and links devices with the same MAC: the ESPHome device page shows this device as linked. The device shows the installed ESPHome version as firmware.
 
 ## Install
 

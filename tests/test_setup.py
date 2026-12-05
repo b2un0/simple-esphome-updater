@@ -130,3 +130,22 @@ async def test_filtered_platforms_add_only_online_devices(hass):
         await hass.async_block_till_done()
         assert len(er.async_entries_for_config_entry(entities, entry.entry_id)) == 3
         assert set(entry.runtime_data.data) == {"unknown-device"}
+
+
+async def test_device_sw_version_follows_deployed_version(hass):
+    """Device shows the ESPHome version and updates it on later polls."""
+    entry = MockConfigEntry(domain=DOMAIN, data={"url": "http://example.com:6052"})
+    entry.add_to_hass(hass)
+    api = Mock(url="http://example.com:6052")
+    dev = {"name": "my-device", "state": "online", "deployed_version": "2026.1.0"}
+    api.get_devices = AsyncMock(return_value={"configured": [dev]})
+    with patch("custom_components.simple_esphome_updater.create_api", return_value=api):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        devices = dr.async_get(hass)
+        (device,) = dr.async_entries_for_config_entry(devices, entry.entry_id)
+        assert device.sw_version == "2026.1.0"
+        dev["deployed_version"] = "2026.2.0"
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+        assert devices.async_get(device.id).sw_version == "2026.2.0"

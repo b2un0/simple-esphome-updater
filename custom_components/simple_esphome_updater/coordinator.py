@@ -8,6 +8,7 @@ import re
 from collections import deque
 from datetime import timedelta
 from typing import TYPE_CHECKING
+from urllib.parse import quote
 
 from aiohttp import ClientError, ClientResponseError
 from esphome_dashboard_api import ConfiguredDevice, ESPHomeDashboardAPI
@@ -196,6 +197,14 @@ def is_reachable(dev: ConfiguredDevice) -> bool:
     return dev.get("state") != "offline"
 
 
+def _device_url(coordinator: UpdaterCoordinator, dev: dict, name: str) -> str:
+    """Deep link to the device page in the dashboard (public URL if set)."""
+    options = coordinator.config_entry.options
+    base = (options.get(CONF_PUBLIC_URL) or coordinator.api.url).rstrip("/")
+    config = dev.get("configuration") or f"{name}.yaml"
+    return f"{base}/device/{quote(config)}"
+
+
 def device_info(coordinator: UpdaterCoordinator, name: str) -> DeviceInfo:
     """Device carries the MAC as connection, so HA links it to the ESPHome one."""
     dev = coordinator.data[name]
@@ -209,7 +218,5 @@ def device_info(coordinator: UpdaterCoordinator, name: str) -> DeviceInfo:
         identifiers={(DOMAIN, f"{coordinator.config_entry.entry_id}_{name}")},
         name=dev.get("friendly_name") or name,
         manufacturer="ESPHome",
-        configuration_url=(
-            coordinator.config_entry.options.get(CONF_PUBLIC_URL) or coordinator.api.url
-        ),
+        configuration_url=_device_url(coordinator, dev, name),
     )

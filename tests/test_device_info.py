@@ -13,14 +13,14 @@ def _coordinator(options):
     return SimpleNamespace(
         config_entry=entry,
         api=SimpleNamespace(url="http://internal:6052"),
-        data={"my-device": {}},
+        data={"my-device": {"configuration": "my-device.yaml"}},
     )
 
 
 def test_configuration_url_defaults_to_dashboard_url():
     assert (
         device_info(_coordinator({}), "my-device")["configuration_url"]
-        == "http://internal:6052"
+        == "http://internal:6052/device/my-device.yaml"
     )
 
 
@@ -28,4 +28,6 @@ def test_configuration_url_uses_public_url():
     info = device_info(
         _coordinator({"public_url": "https://esphome.example.org"}), "my-device"
     )
-    assert info["configuration_url"] == "https://esphome.example.org"
+    assert (
+        info["configuration_url"] == "https://esphome.example.org/device/my-device.yaml"
+    )

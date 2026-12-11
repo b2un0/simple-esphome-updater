@@ -65,5 +65,19 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "no_device_address": {
+      "message": "Device has no address, cannot upload"
+    },
+    "invalid_auth": {
+      "message": "Invalid dashboard username or password"
+    },
+    "dashboard_error": {
+      "message": "Dashboard error: {status}"
+    },
+    "dashboard_unreachable": {
+      "message": "Dashboard unreachable: {error}"
+    }
   }
 }

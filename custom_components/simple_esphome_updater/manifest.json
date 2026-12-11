@@ -12,5 +12,8 @@
   "integration_type": "service",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/b2un0/simple-esphome-updater/issues",
-  "version": "1.2.0"
+  "requirements": [
+    "esphome-dashboard-api>=1.4.0"
+  ],
+  "version": "1.2.1"
 }

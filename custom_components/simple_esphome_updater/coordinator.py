@@ -79,10 +79,20 @@ class UpdaterCoordinator(DataUpdateCoordinator[dict[str, ConfiguredDevice]]):
                 devices = await self.api.get_devices()
         except ClientResponseError as err:
             if err.status in (401, 403):
-                raise ConfigEntryAuthFailed from err
-            raise UpdateFailed(f"Dashboard error: {err.status}") from err
+                raise ConfigEntryAuthFailed(
+                    translation_domain=DOMAIN, translation_key="invalid_auth"
+                ) from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="dashboard_error",
+                translation_placeholders={"status": str(err.status)},
+            ) from err
         except (ClientError, TimeoutError) as err:
-            raise UpdateFailed(f"Dashboard unreachable: {err}") from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="dashboard_unreachable",
+                translation_placeholders={"error": str(err)},
+            ) from err
         newly_online = {
             dev["name"] for dev in devices["configured"] if dev.get("state") == "online"
         } - self._admitted
@@ -209,7 +219,9 @@ def is_reachable(dev: ConfiguredDevice) -> bool:
     return dev.get("state") != "offline"
 
 
-def _device_url(coordinator: UpdaterCoordinator, dev: dict, name: str) -> str:
+def _device_url(
+    coordinator: UpdaterCoordinator, dev: ConfiguredDevice, name: str
+) -> str:
     """Deep link to the device page in the dashboard (public URL if set)."""
     options = coordinator.config_entry.options
     base = (options.get(CONF_PUBLIC_URL) or coordinator.api.url).rstrip("/")

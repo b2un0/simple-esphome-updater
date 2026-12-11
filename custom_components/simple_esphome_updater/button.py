@@ -10,10 +10,10 @@ from homeassistant.components.button import ButtonEntity, ButtonEntityDescriptio
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import UpdaterConfigEntry
-from .coordinator import UpdaterCoordinator, device_info, is_reachable
+from .coordinator import UpdaterCoordinator, is_reachable
+from .entity import UpdaterEntity
 
 PARALLEL_UPDATES = 0
 
@@ -61,10 +61,9 @@ async def async_setup_entry(
     entry.async_on_unload(coordinator.async_add_listener(_add_new))
 
 
-class UpdaterButton(CoordinatorEntity[UpdaterCoordinator], ButtonEntity):
+class UpdaterButton(UpdaterEntity, ButtonEntity):
     """One action for one dashboard device."""
 
-    _attr_has_entity_name = True
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     entity_description: UpdaterButtonDescription
 
@@ -75,16 +74,8 @@ class UpdaterButton(CoordinatorEntity[UpdaterCoordinator], ButtonEntity):
         description: UpdaterButtonDescription,
     ) -> None:
         """Initialize."""
-        super().__init__(coordinator)
+        super().__init__(coordinator, name, description.key)
         self.entity_description = description
-        self._name = name
-        entry_id = coordinator.config_entry.entry_id
-        self._attr_unique_id = f"{entry_id}_{name}_{description.key}"
-        self._attr_device_info = device_info(coordinator, name)
-
-    @property
-    def _device(self) -> ConfiguredDevice | None:
-        return self.coordinator.data.get(self._name)
 
     @property
     def available(self) -> bool:

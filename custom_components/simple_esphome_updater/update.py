@@ -6,11 +6,13 @@ from typing import Any
 
 from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import UpdaterConfigEntry
-from .coordinator import UpdaterCoordinator, device_info, is_reachable
+from .const import DOMAIN
+from .coordinator import UpdaterCoordinator, is_reachable
+from .entity import UpdaterEntity
 
 PARALLEL_UPDATES = 0
 
@@ -34,10 +36,9 @@ async def async_setup_entry(
     entry.async_on_unload(coordinator.async_add_listener(_add_new))
 
 
-class UpdaterUpdate(CoordinatorEntity[UpdaterCoordinator], UpdateEntity):
+class UpdaterUpdate(UpdaterEntity, UpdateEntity):
     """ESPHome firmware update of one dashboard device."""
 
-    _attr_has_entity_name = True
     _attr_translation_key = "firmware"
     _attr_title = "ESPHome"
     _attr_supported_features = (
@@ -46,14 +47,7 @@ class UpdaterUpdate(CoordinatorEntity[UpdaterCoordinator], UpdateEntity):
 
     def __init__(self, coordinator: UpdaterCoordinator, name: str) -> None:
         """Initialize."""
-        super().__init__(coordinator)
-        self._name = name
-        self._attr_unique_id = f"{coordinator.config_entry.entry_id}_{name}_update"
-        self._attr_device_info = device_info(coordinator, name)
-
-    @property
-    def _device(self) -> dict[str, Any]:
-        return self.coordinator.data.get(self._name) or {}
+        super().__init__(coordinator, name, "update")
 
     @property
     def available(self) -> bool:
@@ -61,18 +55,19 @@ class UpdaterUpdate(CoordinatorEntity[UpdaterCoordinator], UpdateEntity):
         return (
             super().available
             and self._name in self.coordinator.data
+            and self._device is not None
             and is_reachable(self._device)
         )
 
     @property
     def installed_version(self) -> str | None:
         """Version running on the device."""
-        return self._device.get("deployed_version")
+        return (self._device or {}).get("deployed_version")
 
     @property
     def latest_version(self) -> str | None:
         """Version the dashboard would build."""
-        return self._device.get("current_version")
+        return (self._device or {}).get("current_version")
 
     @property
     def in_progress(self) -> bool:
@@ -88,6 +83,8 @@ class UpdaterUpdate(CoordinatorEntity[UpdaterCoordinator], UpdateEntity):
         self, version: str | None, backup: bool, **kwargs: Any
     ) -> None:
         """Compile and upload in the background."""
-        if not self._device.get("address"):
-            raise ValueError("Device has no address, cannot upload")
+        if not (self._device or {}).get("address"):
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="no_device_address"
+            )
         self.coordinator.start_job(self._name, upload=True)
